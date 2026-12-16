@@ -1,0 +1,55 @@
+# Kiali console for the demo mesh.
+#   ClusterRoleBinding : lets the Kiali service account read metrics from OpenShift monitoring.
+#   Kiali              : asks the Kiali Operator to deploy a Kiali server.
+# Key fields of the Kiali resource:
+#   deployment.instance_name       : prefix for everything the Operator creates (service account
+#                                    "partner-kiali-service-account", route "partner-kiali").
+#                                    A unique name avoids clashing with a Kiali that may already
+#                                    exist on the lab cluster. It cannot be changed later.
+#   deployment.cluster_wide_access : false = Kiali only gets permissions in selected namespaces.
+#   deployment.discovery_selectors : the namespaces Kiali may see: those labelled
+#                                    partner-mesh=enabled. The Operator resolves this list when
+#                                    it processes the resource, so label namespaces first.
+#   auth.strategy                  : openshift = log in with your OpenShift user. This is the
+#                                    only strategy Red Hat supports for Kiali.
+#   external_services.prometheus   : query metrics through the Thanos Querier of OpenShift
+#                                    monitoring, authenticating with Kiali's own token.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: partner-kiali-monitoring-rbac
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-monitoring-view
+subjects:
+  - kind: ServiceAccount
+    name: partner-kiali-service-account
+    namespace: partner-mesh-system
+---
+apiVersion: kiali.io/v1alpha1
+kind: Kiali
+metadata:
+  name: partner-kiali
+  namespace: partner-mesh-system
+spec:
+  version: default
+  installation_tag: "Partner Mesh Demo"
+  auth:
+    strategy: openshift
+  deployment:
+    instance_name: partner-kiali
+    cluster_wide_access: false
+    discovery_selectors:
+      default:
+        - matchLabels:
+            partner-mesh: enabled
+  external_services:
+    prometheus:
+      auth:
+        type: bearer
+        use_kiali_token: true
+      thanos_proxy:
+        enabled: true
+      url: https://thanos-querier.openshift-monitoring.svc.cluster.local:9091

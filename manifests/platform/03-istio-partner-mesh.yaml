@@ -1,0 +1,25 @@
+# The Istio control plane for this demo.
+#   metadata.name                  : "partner-mesh". With the InPlace update strategy the
+#                                    revision name equals this name, so workloads join with
+#                                    the label istio.io/rev=partner-mesh.
+#   spec.namespace                 : where the Operator deploys istiod.
+#   spec.version                   : intentionally not set. The Operator fills in the Istio
+#                                    version it supports by default, which avoids a mismatch
+#                                    between this file and the Operator installed in your lab.
+#   meshConfig.discoverySelectors  : istiod only manages namespaces that carry the label
+#                                    partner-mesh=enabled. This keeps the demo mesh separate
+#                                    from anything else on the shared lab cluster.
+---
+apiVersion: sailoperator.io/v1
+kind: Istio
+metadata:
+  name: partner-mesh
+spec:
+  namespace: partner-mesh-system
+  updateStrategy:
+    type: InPlace
+  values:
+    meshConfig:
+      discoverySelectors:
+        - matchLabels:
+            partner-mesh: enabled

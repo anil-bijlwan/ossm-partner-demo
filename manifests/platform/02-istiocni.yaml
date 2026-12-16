@@ -1,0 +1,15 @@
+# APPLY ONLY IF the cluster has NO IstioCNI resource yet ("oc get istiocni" returns nothing).
+# A cluster has exactly one IstioCNI, it must be named "default", and every mesh shares it.
+# If one already exists, reuse it and skip this file.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: istio-cni
+---
+apiVersion: sailoperator.io/v1
+kind: IstioCNI
+metadata:
+  name: default
+spec:
+  namespace: istio-cni

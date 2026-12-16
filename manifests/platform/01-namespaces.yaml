@@ -1,0 +1,35 @@
+# Three namespaces for the demo.
+#   partner-mesh-system  : the Istio control plane (istiod) and Kiali for this demo
+#   partner-bookinfo     : the Bookinfo application and its ingress gateway (inside the mesh)
+#   partner-mesh-outside : test clients that are deliberately NOT part of the mesh
+#
+# Labels:
+#   partner-mesh=enabled      -> matches the discovery selector of the "partner-mesh" control
+#                                plane, so istiod watches this namespace.
+#   istio.io/rev=partner-mesh -> asks the "partner-mesh" control plane to inject a sidecar
+#                                proxy into every new pod in this namespace.
+# Do NOT add the label "istio-injection" to these namespaces: it overrides the revision label.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: partner-mesh-system
+  labels:
+    partner-mesh: enabled
+    app.kubernetes.io/part-of: partner-mesh-demo
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: partner-bookinfo
+  labels:
+    partner-mesh: enabled
+    istio.io/rev: partner-mesh
+    app.kubernetes.io/part-of: partner-mesh-demo
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: partner-mesh-outside
+  labels:
+    app.kubernetes.io/part-of: partner-mesh-demo

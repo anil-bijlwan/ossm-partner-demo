@@ -1,0 +1,25 @@
+# Scenario 5 (identity-based access control).
+# An AuthorizationPolicy with action ALLOW means: for the selected workload (details),
+# allow only what the rules describe and deny everything else.
+# Rule: the caller must present the mesh identity of the productpage service account,
+# and the request must be an HTTP GET.
+# The identity format is <trust-domain>/ns/<namespace>/sa/<service-account>.
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: details-allow-productpage
+  namespace: partner-bookinfo
+spec:
+  selector:
+    matchLabels:
+      app: details
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/partner-bookinfo/sa/bookinfo-productpage
+      to:
+        - operation:
+            methods: ["GET"]

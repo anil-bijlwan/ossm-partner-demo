@@ -1,0 +1,48 @@
+# Tells the ingress gateway what to accept and where to send it.
+#   Gateway        : "open HTTP port 8080 on the gateway pods labelled istio=partner-ingressgateway"
+#   VirtualService : "requests for these Bookinfo URLs go to the productpage service on 9080"
+# The gateway Service maps its port 80 to this container port 8080.
+---
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: partner-bookinfo-gateway
+  namespace: partner-bookinfo
+spec:
+  selector:
+    istio: partner-ingressgateway
+  servers:
+    - port:
+        number: 8080
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*"
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: bookinfo
+  namespace: partner-bookinfo
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - partner-bookinfo-gateway
+  http:
+    - match:
+        - uri:
+            exact: /productpage
+        - uri:
+            prefix: /static
+        - uri:
+            exact: /login
+        - uri:
+            exact: /logout
+        - uri:
+            prefix: /api/v1/products
+      route:
+        - destination:
+            host: productpage
+            port:
+              number: 9080

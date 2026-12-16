@@ -1,0 +1,21 @@
+# Scenario 6 (optional, resilience), part 2.
+# Fault injection: the mesh adds a fixed 2 second delay to every call to "ratings".
+# The application is not changed. This simulates a slow downstream dependency.
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: ratings
+  namespace: partner-bookinfo
+spec:
+  hosts:
+    - ratings
+  http:
+    - fault:
+        delay:
+          percentage:
+            value: 100
+          fixedDelay: 2s
+      route:
+        - destination:
+            host: ratings

@@ -1,0 +1,108 @@
+# Ingress gateway for the demo, installed with "gateway injection".
+# The Operator does not deploy gateways for you in Service Mesh 3. You create a normal
+# Deployment and Service, and the control plane turns the pod into a gateway proxy.
+#   annotation inject.istio.io/templates: gateway -> use the gateway template, not the sidecar one
+#   label istio: partner-ingressgateway           -> unique label that the Istio Gateway selects
+#   label istio.io/rev: partner-mesh              -> inject from the "partner-mesh" control plane
+#                                                    (required because the Istio resource is not
+#                                                    named "default")
+#   image: auto                                   -> the control plane substitutes the right proxy image
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: partner-ingressgateway
+  namespace: partner-bookinfo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: partner-ingressgateway-secret-reader
+  namespace: partner-bookinfo
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "watch", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: partner-ingressgateway-secret-reader
+  namespace: partner-bookinfo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: partner-ingressgateway-secret-reader
+subjects:
+  - kind: ServiceAccount
+    name: partner-ingressgateway
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: partner-ingressgateway
+  namespace: partner-bookinfo
+  labels:
+    app: partner-ingressgateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      istio: partner-ingressgateway
+  template:
+    metadata:
+      annotations:
+        inject.istio.io/templates: gateway
+      labels:
+        app: partner-ingressgateway
+        istio: partner-ingressgateway
+        istio.io/rev: partner-mesh
+    spec:
+      serviceAccountName: partner-ingressgateway
+      securityContext:
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "0"
+      containers:
+        - name: istio-proxy
+          image: auto
+          securityContext:
+            capabilities:
+              drop:
+                - ALL
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+          ports:
+            - containerPort: 15090
+              protocol: TCP
+              name: http-envoy-prom
+          resources:
+            limits:
+              cpu: 2000m
+              memory: 1024Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: partner-ingressgateway
+  namespace: partner-bookinfo
+  labels:
+    app: partner-ingressgateway
+spec:
+  type: ClusterIP
+  selector:
+    istio: partner-ingressgateway
+  ports:
+    - name: status-port
+      port: 15021
+      protocol: TCP
+      targetPort: 15021
+    - name: http2
+      port: 80
+      protocol: TCP
+      targetPort: 8080

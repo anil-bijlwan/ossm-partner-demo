@@ -1,0 +1,19 @@
+# Scenario 6 (optional, resilience), part 3.
+# Same rule as 25-reviews-v2.yaml plus a 0.5 second timeout on calls to "reviews".
+# Callers now fail fast instead of waiting for the slow dependency.
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: reviews
+  namespace: partner-bookinfo
+spec:
+  hosts:
+    - reviews
+  http:
+    - route:
+        - destination:
+            host: reviews
+            subset: v2
+          weight: 100
+      timeout: 0.5s

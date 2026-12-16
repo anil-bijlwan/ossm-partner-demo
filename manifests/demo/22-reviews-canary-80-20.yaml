@@ -1,0 +1,22 @@
+# Scenario 3 (canary release).
+# Same VirtualService name as 21-reviews-v1.yaml, so applying it replaces the rule:
+# 80% of calls stay on v1, 20% go to v3 (reviews with red stars). Weights must add up to 100.
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: reviews
+  namespace: partner-bookinfo
+spec:
+  hosts:
+    - reviews
+  http:
+    - route:
+        - destination:
+            host: reviews
+            subset: v1
+          weight: 80
+        - destination:
+            host: reviews
+            subset: v3
+          weight: 20

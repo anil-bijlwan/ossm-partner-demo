@@ -1,0 +1,18 @@
+# Scenario 6 (optional, resilience), part 1.
+# Sends all "reviews" traffic to v2. Version 2 calls the ratings service (black stars),
+# which the next file slows down on purpose.
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: reviews
+  namespace: partner-bookinfo
+spec:
+  hosts:
+    - reviews
+  http:
+    - route:
+        - destination:
+            host: reviews
+            subset: v2
+          weight: 100

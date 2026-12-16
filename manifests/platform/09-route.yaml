@@ -1,0 +1,20 @@
+# OpenShift Route that publishes the ingress gateway outside the cluster.
+# The OpenShift router terminates HTTPS with the cluster certificate (edge termination)
+# and forwards plain HTTP to the gateway Service port named "http2" (80 -> 8080).
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: partner-bookinfo
+  namespace: partner-bookinfo
+spec:
+  to:
+    kind: Service
+    name: partner-ingressgateway
+    weight: 100
+  port:
+    targetPort: http2
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

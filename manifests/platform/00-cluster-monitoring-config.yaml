@@ -1,0 +1,13 @@
+# APPLY ONLY IF the ConfigMap "cluster-monitoring-config" does NOT already exist
+# in the "openshift-monitoring" namespace (the guide, Step 4, tells you how to check).
+# If it already exists, edit it and add the single line "enableUserWorkload: true"
+# instead of applying this file, so that existing settings are not overwritten.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-monitoring-config
+  namespace: openshift-monitoring
+data:
+  config.yaml: |
+    enableUserWorkload: true

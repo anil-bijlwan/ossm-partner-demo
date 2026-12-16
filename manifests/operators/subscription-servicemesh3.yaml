@@ -1,0 +1,16 @@
+# OPTIONAL command-line alternative to installing the Operator from the web console.
+# Use this file OR the console procedure in the guide (Step 2), not both.
+# What it is: an Operator Lifecycle Manager (OLM) Subscription. It tells OLM which
+# Operator package to install, from which catalog, and how to handle updates.
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: servicemeshoperator3
+  namespace: openshift-operators
+spec:
+  channel: stable
+  installPlanApproval: Automatic
+  name: servicemeshoperator3
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace

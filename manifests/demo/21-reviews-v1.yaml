@@ -1,0 +1,18 @@
+# Scenario 2, part 2 (also the "stable" state used by rollback and reset).
+# A VirtualService holds routing rules for a service. This one sends 100% of the calls
+# to "reviews" to subset v1 (reviews without star ratings).
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: reviews
+  namespace: partner-bookinfo
+spec:
+  hosts:
+    - reviews
+  http:
+    - route:
+        - destination:
+            host: reviews
+            subset: v1
+          weight: 100

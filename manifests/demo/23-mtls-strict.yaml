@@ -1,0 +1,12 @@
+# Scenario 4 (zero-trust encryption).
+# A PeerAuthentication named "default" in a namespace sets the mutual TLS mode for every
+# workload in that namespace. STRICT means: accept only mutual TLS, reject plain text.
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: partner-bookinfo
+spec:
+  mtls:
+    mode: STRICT

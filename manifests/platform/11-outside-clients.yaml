@@ -1,0 +1,94 @@
+# Two small helper workloads that live OUTSIDE the mesh (namespace partner-mesh-outside).
+#   plain-client      : an idle pod with curl. Used to prove that plain-text calls into the
+#                       mesh work before strict mTLS and are rejected after it.
+#   traffic-generator : calls the Bookinfo product page through the ingress gateway once per
+#                       second, so that Kiali always has live traffic to draw.
+# Both use the Red Hat Universal Base Image (UBI) 9 minimal image, which includes curl.
+# The pod label sidecar.istio.io/inject: "false" guarantees that no proxy is ever injected.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plain-client
+  namespace: partner-mesh-outside
+  labels:
+    app: plain-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: plain-client
+  template:
+    metadata:
+      labels:
+        app: plain-client
+        sidecar.istio.io/inject: "false"
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: client
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "while true; do sleep 3600; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traffic-generator
+  namespace: partner-mesh-outside
+  labels:
+    app: traffic-generator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: traffic-generator
+  template:
+    metadata:
+      labels:
+        app: traffic-generator
+        sidecar.istio.io/inject: "false"
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: generator
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command:
+            - /bin/sh
+            - -c
+            - |
+              URL="http://partner-ingressgateway.partner-bookinfo.svc.cluster.local/productpage"
+              while true; do
+                CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$URL")
+                echo "$(date -u +%H:%M:%S) GET /productpage via ingress gateway -> HTTP ${CODE}"
+                sleep 1
+              done
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

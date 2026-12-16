@@ -1,0 +1,18 @@
+# Variant of 03-istio-partner-mesh.yaml for clusters whose nodes run RHEL 10 or RHCOS 10.
+# Use this file INSTEAD of 03-istio-partner-mesh.yaml on such clusters.
+---
+apiVersion: sailoperator.io/v1
+kind: Istio
+metadata:
+  name: partner-mesh
+spec:
+  namespace: partner-mesh-system
+  updateStrategy:
+    type: InPlace
+  values:
+    global:
+      nativeNftables: true
+    meshConfig:
+      discoverySelectors:
+        - matchLabels:
+            partner-mesh: enabled
